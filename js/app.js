@@ -23,7 +23,8 @@ function getTierLevel(role) {
 }
 
 async function loginWithDiscord() {
-  const redirectUrl = window.location.origin + window.location.pathname.replace("index.html", "") + "staff.html";
+  const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+  const redirectUrl = baseUrl + "staff.html";
   const { error } = await sb.auth.signInWithOAuth({
     provider: "discord",
     options: { redirectTo: redirectUrl }
