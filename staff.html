@@ -3,106 +3,127 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff CAD & Backend | Paradise Real Estate</title>
+  <title>Staff CAD &amp; Backend | Paradise Real Estate</title>
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <header>
-    <div class="brand">PARADISE <span>STAFF PORTAL</span></div>
-    <nav>
-      <a href="index.html">Public Site</a>
-      <button id="loginBtn" class="btn btn-primary" onclick="loginWithDiscord()">Sign in with Discord</button>
-      <button id="logoutBtn" class="btn btn-outline hidden" onclick="logout()">Sign Out</button>
-    </nav>
-  </header>
+  <div class="editorial-frame">
+    <div class="hero-wrapper" style="padding-bottom: 2rem;">
+      <header style="margin-bottom: 1.5rem;">
+        <div class="brand">Paradise <span>Staff Portal</span></div>
+        <nav>
+          <a href="index.html">Public Site</a>
+          <button id="loginBtn" class="btn btn-blush" onclick="loginWithDiscord()">Sign in with Discord</button>
+          <button id="logoutBtn" class="btn btn-outline-light hidden" onclick="logout()">Sign Out</button>
+        </nav>
+      </header>
 
-  <main class="container">
-    <section id="authGate" class="hero">
-      <h1>Staff Authentication Required</h1>
-      <p id="authStatus">Sign in with your Discord account to load your Paradise Real Estate clearance level.</p>
-    </section>
-
-    <section id="workspace" class="hidden">
-      <div class="hero" style="padding: 1.4rem;">
-        <span class="badge badge-gold" id="roleBadge">ROLE</span>
-        <h2 id="welcomeUser" style="margin-top: 0.4rem;">Welcome, Realtor</h2>
+      <div id="authGate">
+        <span class="eyebrow">Paradise Grove RP &bull; Real Estate Central</span>
+        <h1 class="hero-title" style="font-size: 2.5rem; margin-bottom: 0.5rem;">Staff <em>Authentication</em> Required</h1>
+        <p class="hero-sub" id="authStatus" style="margin-bottom: 0;">
+          Sign in with your Discord account to load your Paradise Real Estate clearance level.
+        </p>
       </div>
 
-      <div class="tabs">
-        <button class="tab active" onclick="showPanel('tier1Panel', this)">Tier 1: Submit Listing</button>
-        <button class="tab hidden" id="tabTier2" onclick="showPanel('tier2Panel', this)">Tier 2: Manager Approval Queue</button>
-        <button class="tab hidden" id="tabTier3" onclick="showPanel('tier3Panel', this)">Tier 3: Executive Backend (3 Admins)</button>
+      <div id="workspace" class="hidden">
+        <span class="badge badge-blush" id="roleBadge" style="margin-bottom: 0.5rem;">ROLE</span>
+        <h1 class="hero-title" id="welcomeUser" style="font-size: 2.4rem; margin-bottom: 0.25rem;">Welcome, Realtor</h1>
+        <p class="hero-sub" style="margin-bottom: 0;">Manage listings, interiors, approvals, and agency access across Paradise Grove RP.</p>
       </div>
+    </div>
 
-      <div id="tier1Panel">
-        <form class="form-box" style="margin-top:0;" onsubmit="submitListingDraft(event)">
-          <h3>Log New Property / Apartment / Auction (Pending Manager Approval)</h3>
-          <input type="text" id="propTitle" placeholder="Property Title (e.g., 420 Vinewood Ridge Villa)" required />
-          <select id="propCat" required>
-            <option value="residential">Residential Home</option>
-            <option value="apartment">Apartment / Multi-Unit</option>
-            <option value="investment">Investment Property</option>
-            <option value="auction">Auction Candidate</option>
-          </select>
-          <select id="propDistrict" onchange="checkDistrictPrice()" required>
-            <option value="1">District 1 – Southside ($100k–$150k)</option>
-            <option value="2">District 2 – Eastside ($175k–$250k)</option>
-            <option value="3">District 3 – Downtown ($250k–$300k)</option>
-            <option value="4">District 4 – Westside ($325k–$425k)</option>
-            <option value="5">District 5 – Hills ($300k–$350k)</option>
-            <option value="6">District 6 – Estates ($500k–$1,300,000)</option>
-          </select>
-          <input type="text" id="propHood" placeholder="Neighborhood (e.g., Mirror Ridge, Del Perro Beach)" required />
-          <input type="number" id="propPrice" placeholder="Listing Price ($)" oninput="checkDistrictPrice()" required />
-          <small id="priceGuardMsg" class="meta"></small>
-          <input type="text" id="propShell" placeholder="Interior / Shell Name (e.g., Modern Vinewood Shell)" required />
-          <input type="text" id="propUnits" placeholder="Optional Apartment Units / Rent Info (e.g., Units 1–8 • $3,500/wk)" />
-          <input type="url" id="propImg" placeholder="Exterior/Interior Screenshot URL (https://...)" />
-          <button type="submit" class="btn btn-primary">Submit for Tier 2 Approval</button>
-        </form>
-      </div>
+    <div class="section-light">
+      <section id="staffBody" class="hidden">
+        <div class="tabs" style="margin-bottom: 1.75rem;">
+          <button class="tab active" onclick="showPanel('tier1Panel', this)">Tier 1: Submit Listing</button>
+          <button class="tab hidden" id="tabTier2" onclick="showPanel('tier2Panel', this)">Tier 2: Manager Queue</button>
+          <button class="tab hidden" id="tabTier3" onclick="showPanel('tier3Panel', this)">Tier 3: Executive Backend</button>
+        </div>
 
-      <div id="tier2Panel" class="hidden">
-        <h3>Pending Approvals & Live Listing Controls</h3>
-        <p class="meta" style="margin-bottom:1rem;">Approve realtor submissions to publish them live, or start an auction.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Property</th><th>District</th><th>Price</th><th>Submitted By</th><th>Status</th><th>Manager Actions</th>
-            </tr>
-          </thead>
-          <tbody id="tier2Table"></tbody>
-        </table>
-      </div>
+        <!-- TIER 1: Licensed Realtor & Interior Designer -->
+        <div id="tier1Panel">
+          <form class="form-box" style="max-width: 680px;" onsubmit="submitListingDraft(event)">
+            <span class="eyebrow" style="color: var(--ink-muted); margin-bottom: 0;">Field &amp; Design Submission</span>
+            <h2 class="section-heading" style="font-size: 1.8rem; margin-bottom: 0.25rem;">Log New Property / Apartment / Auction</h2>
 
-      <div id="tier3Panel" class="hidden">
-        <h3>Executive Staff Roster & Role Permissions</h3>
-        <p class="meta" style="margin-bottom:1rem;">Add or update Discord IDs for your realtors, managers, and leadership.</p>
-        <form class="form-box" style="margin: 0 0 1.5rem;" onsubmit="saveStaffRole(event)">
-          <input type="text" id="newDiscordId" placeholder="Discord User ID (e.g., 123456789012345678)" required />
-          <input type="text" id="newStaffName" placeholder="Staff Display Name" required />
-          <select id="newStaffRole">
-            <option value="licensed_realtor">Licensed Realtor (Tier 1)</option>
-            <option value="interior_designer">Interior Designer (Tier 1)</option>
-            <option value="realty_agent_manager">Realty Agent Manager (Tier 2)</option>
-            <option value="board_director">Board Director (Tier 2.5)</option>
-            <option value="overseer">Overseer (Tier 3 Exec)</option>
-            <option value="co_founder">Co Founder (Tier 3 Exec)</option>
-            <option value="founder">Founder (Tier 3 Exec)</option>
-          </select>
-          <button type="submit" class="btn btn-gold">Assign Role</button>
-        </form>
+            <input type="text" id="propTitle" placeholder="Property Title (e.g., 420 Vinewood Ridge Villa)" required />
+            <select id="propCat" required>
+              <option value="residential">Residential Home</option>
+              <option value="apartment">Apartment / Multi-Unit</option>
+              <option value="investment">Investment Property</option>
+              <option value="auction">Auction Candidate</option>
+            </select>
+            <select id="propDistrict" onchange="checkDistrictPrice()" required>
+              <option value="1">District 1 – Southside ($100k–$150k)</option>
+              <option value="2">District 2 – Eastside ($175k–$250k)</option>
+              <option value="3">District 3 – Downtown ($250k–$300k)</option>
+              <option value="4">District 4 – Westside ($325k–$425k)</option>
+              <option value="5">District 5 – Hills ($300k–$350k)</option>
+              <option value="6">District 6 – Estates ($500k–$1,300,000)</option>
+            </select>
+            <input type="text" id="propHood" placeholder="Neighborhood (e.g., Mirror Ridge, Del Perro Beach)" required />
+            <input type="number" id="propPrice" placeholder="Listing Price ($)" oninput="checkDistrictPrice()" required />
+            <small id="priceGuardMsg" class="meta"></small>
+            <input type="text" id="propShell" placeholder="Interior / Shell Name (e.g., Modern Vinewood Shell)" required />
+            <input type="text" id="propUnits" placeholder="Optional Apartment Units / Rent Info (e.g., Units 1–8 • $3,500/wk)" />
+            <input type="url" id="propImg" placeholder="Exterior/Interior Screenshot URL (https://...)" />
+            <button type="submit" class="btn btn-dark" style="justify-content: center;">Submit for Tier 2 Approval &rarr;</button>
+          </form>
+        </div>
 
-        <table>
-          <thead>
-            <tr><th>Discord ID</th><th>Name</th><th>Role</th><th>Clearance Tier</th></tr>
-          </thead>
-          <tbody id="staffTable"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+        <!-- TIER 2: Realty Agent Manager & Board Director -->
+        <div id="tier2Panel" class="hidden">
+          <div class="bento-box" style="padding: 1.5rem;">
+            <span class="eyebrow" style="color: var(--ink-muted);">Operations &amp; Approvals</span>
+            <h2 class="section-heading" style="font-size: 1.8rem;">Pending Approvals &amp; Live Listing Controls</h2>
+            <div style="overflow-x: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Property</th><th>District</th><th>Price</th><th>Submitted By</th><th>Status</th><th>Manager Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tier2Table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TIER 3: Locked Strictly to Founder, Co Founder, Overseer -->
+        <div id="tier3Panel" class="hidden">
+          <div class="bento-box" style="margin-bottom: 1.5rem; max-width: 680px;">
+            <span class="eyebrow" style="color: var(--ink-muted);">Executive Access Control</span>
+            <h2 class="section-heading" style="font-size: 1.8rem;">Staff Roster &amp; Role Permissions</h2>
+            <form class="form-box" style="background: transparent; border: none; padding: 0;" onsubmit="saveStaffRole(event)">
+              <input type="text" id="newDiscordId" placeholder="Discord User ID (e.g., 123456789012345678)" required />
+              <input type="text" id="newStaffName" placeholder="Staff Display Name" required />
+              <select id="newStaffRole">
+                <option value="licensed_realtor">Licensed Realtor (Tier 1)</option>
+                <option value="interior_designer">Interior Designer (Tier 1)</option>
+                <option value="realty_agent_manager">Realty Agent Manager (Tier 2)</option>
+                <option value="board_director">Board Director (Tier 2.5)</option>
+                <option value="overseer">Overseer (Tier 3 Exec)</option>
+                <option value="co_founder">Co Founder (Tier 3 Exec)</option>
+                <option value="founder">Founder (Tier 3 Exec)</option>
+              </select>
+              <button type="submit" class="btn btn-dark" style="justify-content: center;">Assign Role &rarr;</button>
+            </form>
+          </div>
+
+          <div class="bento-box" style="padding: 1.5rem; overflow-x: auto;">
+            <table>
+              <thead>
+                <tr><th>Discord ID</th><th>Name</th><th>Role</th><th>Clearance Tier</th></tr>
+              </thead>
+              <tbody id="staffTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
 
   <script src="js/app.js"></script>
   <script>
@@ -132,6 +153,7 @@
 
       document.getElementById("authGate").classList.add("hidden");
       document.getElementById("workspace").classList.remove("hidden");
+      document.getElementById("staffBody").classList.remove("hidden");
       document.getElementById("roleBadge").textContent = `${currentRole.replaceAll('_', ' ').toUpperCase()} • TIER ${tier}`;
       document.getElementById("welcomeUser").textContent = `Welcome back, ${roleRecord.display_name}`;
 
@@ -159,8 +181,8 @@
       const el = document.getElementById("priceGuardMsg");
       if (!p) { el.textContent = `Recommended District ${d} range: ${guard.range}`; return; }
       el.textContent = (p < guard.min || p > guard.max)
-        ? `⚠️ Outside District ${d} standard range (${guard.range}) — requires Manager approval.`
-        : `✅ Within District ${d} approved price tier (${guard.range}).`;
+        ? `Outside District ${d} standard range (${guard.range}) — requires Manager approval.`
+        : `Within District ${d} approved price tier (${guard.range}).`;
     }
 
     async function submitListingDraft(e) {
@@ -188,15 +210,15 @@
       const tier = getTierLevel(currentRole);
       document.getElementById("tier2Table").innerHTML = (data || []).map(row => `
         <tr>
-          <td><strong>${row.title}</strong><br><small class="meta">${row.neighborhood} • ${row.shell_type}</small></td>
+          <td><strong>${row.title}</strong><br><small class="meta">${row.neighborhood} &bull; ${row.shell_type}</small></td>
           <td>District ${row.district}</td>
           <td>$${Number(row.price).toLocaleString()}</td>
           <td>${row.submitted_by || 'Staff'}</td>
           <td>${row.status.toUpperCase()}</td>
-          <td>
-            <button class="btn btn-primary" onclick="updateStatus('${row.id}', 'approved')">Approve</button>
-            <button class="btn btn-gold" onclick="updateStatus('${row.id}', 'auction_live')">Auction</button>
-            <button class="btn btn-outline" onclick="updateStatus('${row.id}', 'sold')">Sold</button>
+          <td style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button class="btn btn-dark" onclick="updateStatus('${row.id}', 'approved')">Approve</button>
+            <button class="btn btn-blush" onclick="updateStatus('${row.id}', 'auction_live')">Auction</button>
+            <button class="btn btn-outline-dark" onclick="updateStatus('${row.id}', 'sold')">Sold</button>
             ${tier === 3 ? `<button class="btn btn-danger" onclick="deleteListing('${row.id}')">Delete</button>` : ''}
           </td>
         </tr>
