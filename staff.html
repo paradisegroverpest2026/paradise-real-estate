@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff CAD & Backend | Paradise Real Estate</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">PARADISE <span>STAFF PORTAL</span></div>
+    <nav>
+      <a href="index.html">Public Site</a>
+      <button id="loginBtn" class="btn btn-primary" onclick="loginWithDiscord()">Sign in with Discord</button>
+      <button id="logoutBtn" class="btn btn-outline hidden" onclick="logout()">Sign Out</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="authGate" class="hero">
+      <h1>Staff Authentication Required</h1>
+      <p id="authStatus">Sign in with your Discord account to load your Paradise Real Estate clearance level.</p>
+    </section>
+
+    <section id="workspace" class="hidden">
+      <div class="hero" style="padding: 1.4rem;">
+        <span class="badge badge-gold" id="roleBadge">ROLE</span>
+        <h2 id="welcomeUser" style="margin-top: 0.4rem;">Welcome, Realtor</h2>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="showPanel('tier1Panel', this)">Tier 1: Submit Listing</button>
+        <button class="tab hidden" id="tabTier2" onclick="showPanel('tier2Panel', this)">Tier 2: Manager Approval Queue</button>
+        <button class="tab hidden" id="tabTier3" onclick="showPanel('tier3Panel', this)">Tier 3: Executive Backend (3 Admins)</button>
+      </div>
+
+      <div id="tier1Panel">
+        <form class="form-box" style="margin-top:0;" onsubmit="submitListingDraft(event)">
+          <h3>Log New Property / Apartment / Auction (Pending Manager Approval)</h3>
+          <input type="text" id="propTitle" placeholder="Property Title (e.g., 420 Vinewood Ridge Villa)" required />
+          <select id="propCat" required>
+            <option value="residential">Residential Home</option>
+            <option value="apartment">Apartment / Multi-Unit</option>
+            <option value="investment">Investment Property</option>
+            <option value="auction">Auction Candidate</option>
+          </select>
+          <select id="propDistrict" onchange="checkDistrictPrice()" required>
+            <option value="1">District 1 – Southside ($100k–$150k)</option>
+            <option value="2">District 2 – Eastside ($175k–$250k)</option>
+            <option value="3">District 3 – Downtown ($250k–$300k)</option>
+            <option value="4">District 4 – Westside ($325k–$425k)</option>
+            <option value="5">District 5 – Hills ($300k–$350k)</option>
+            <option value="6">District 6 – Estates ($500k–$1,300,000)</option>
+          </select>
+          <input type="text" id="propHood" placeholder="Neighborhood (e.g., Mirror Ridge, Del Perro Beach)" required />
+          <input type="number" id="propPrice" placeholder="Listing Price ($)" oninput="checkDistrictPrice()" required />
+          <small id="priceGuardMsg" class="meta"></small>
+          <input type="text" id="propShell" placeholder="Interior / Shell Name (e.g., Modern Vinewood Shell)" required />
+          <input type="text" id="propUnits" placeholder="Optional Apartment Units / Rent Info (e.g., Units 1–8 • $3,500/wk)" />
+          <input type="url" id="propImg" placeholder="Exterior/Interior Screenshot URL (https://...)" />
+          <button type="submit" class="btn btn-primary">Submit for Tier 2 Approval</button>
+        </form>
+      </div>
+
+      <div id="tier2Panel" class="hidden">
+        <h3>Pending Approvals & Live Listing Controls</h3>
+        <p class="meta" style="margin-bottom:1rem;">Approve realtor submissions to publish them live, or start an auction.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th><th>District</th><th>Price</th><th>Submitted By</th><th>Status</th><th>Manager Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tier2Table"></tbody>
+        </table>
+      </div>
+
+      <div id="tier3Panel" class="hidden">
+        <h3>Executive Staff Roster & Role Permissions</h3>
+        <p class="meta" style="margin-bottom:1rem;">Add or update Discord IDs for your realtors, managers, and leadership.</p>
+        <form class="form-box" style="margin: 0 0 1.5rem;" onsubmit="saveStaffRole(event)">
+          <input type="text" id="newDiscordId" placeholder="Discord User ID (e.g., 123456789012345678)" required />
+          <input type="text" id="newStaffName" placeholder="Staff Display Name" required />
+          <select id="newStaffRole">
+            <option value="licensed_realtor">Licensed Realtor (Tier 1)</option>
+            <option value="interior_designer">Interior Designer (Tier 1)</option>
+            <option value="realty_agent_manager">Realty Agent Manager (Tier 2)</option>
+            <option value="board_director">Board Director (Tier 2.5)</option>
+            <option value="overseer">Overseer (Tier 3 Exec)</option>
+            <option value="co_founder">Co Founder (Tier 3 Exec)</option>
+            <option value="founder">Founder (Tier 3 Exec)</option>
+          </select>
+          <button type="submit" class="btn btn-gold">Assign Role</button>
+        </form>
+
+        <table>
+          <thead>
+            <tr><th>Discord ID</th><th>Name</th><th>Role</th><th>Clearance Tier</th></tr>
+          </thead>
+          <tbody id="staffTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    let currentUser = null;
+    let currentRole = null;
+
+    async function initStaffPortal() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+
+      currentUser = session.user;
+      const discordId = currentUser.user_metadata?.provider_id;
+      const displayName = currentUser.user_metadata?.full_name || "Staff Member";
+
+      document.getElementById("loginBtn").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+
+      const { data: roleRecord } = await sb.from("staff_roles").select("*").eq("discord_id", discordId).single();
+      if (!roleRecord) {
+        document.getElementById("authStatus").innerHTML =
+          `Logged in as <strong>${displayName}</strong> (Discord ID: <code>${discordId}</code>), but your ID is not assigned a Paradise Real Estate role yet. Send this ID to a Founder/Overseer.`;
+        return;
+      }
+
+      currentRole = roleRecord.role;
+      const tier = getTierLevel(currentRole);
+
+      document.getElementById("authGate").classList.add("hidden");
+      document.getElementById("workspace").classList.remove("hidden");
+      document.getElementById("roleBadge").textContent = `${currentRole.replaceAll('_', ' ').toUpperCase()} • TIER ${tier}`;
+      document.getElementById("welcomeUser").textContent = `Welcome back, ${roleRecord.display_name}`;
+
+      if (tier >= 2) {
+        document.getElementById("tabTier2").classList.remove("hidden");
+        loadManagerQueue();
+      }
+      if (tier === 3) {
+        document.getElementById("tabTier3").classList.remove("hidden");
+        loadStaffRoster();
+      }
+    }
+
+    function showPanel(panelId, btn) {
+      ["tier1Panel", "tier2Panel", "tier3Panel"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(panelId).classList.remove("hidden");
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function checkDistrictPrice() {
+      const d = Number(document.getElementById("propDistrict").value);
+      const p = Number(document.getElementById("propPrice").value);
+      const guard = DISTRICTS[d];
+      const el = document.getElementById("priceGuardMsg");
+      if (!p) { el.textContent = `Recommended District ${d} range: ${guard.range}`; return; }
+      el.textContent = (p < guard.min || p > guard.max)
+        ? `⚠️ Outside District ${d} standard range (${guard.range}) — requires Manager approval.`
+        : `✅ Within District ${d} approved price tier (${guard.range}).`;
+    }
+
+    async function submitListingDraft(e) {
+      e.preventDefault();
+      const { error } = await sb.from("listings").insert([{
+        title: document.getElementById("propTitle").value,
+        listing_category: document.getElementById("propCat").value,
+        district: Number(document.getElementById("propDistrict").value),
+        neighborhood: document.getElementById("propHood").value,
+        price: Number(document.getElementById("propPrice").value),
+        shell_type: document.getElementById("propShell").value,
+        unit_info: document.getElementById("propUnits").value,
+        image_url: document.getElementById("propImg").value,
+        status: "pending",
+        submitted_by: currentUser.user_metadata?.full_name || "Realtor"
+      }]);
+      if (error) return alert("Submit error: " + error.message);
+      alert("Submitted! Waiting for Realty Agent Manager approval.");
+      e.target.reset();
+      if (getTierLevel(currentRole) >= 2) loadManagerQueue();
+    }
+
+    async function loadManagerQueue() {
+      const { data } = await sb.from("listings").select("*").order("created_at", { ascending: false });
+      const tier = getTierLevel(currentRole);
+      document.getElementById("tier2Table").innerHTML = (data || []).map(row => `
+        <tr>
+          <td><strong>${row.title}</strong><br><small class="meta">${row.neighborhood} • ${row.shell_type}</small></td>
+          <td>District ${row.district}</td>
+          <td>$${Number(row.price).toLocaleString()}</td>
+          <td>${row.submitted_by || 'Staff'}</td>
+          <td>${row.status.toUpperCase()}</td>
+          <td>
+            <button class="btn btn-primary" onclick="updateStatus('${row.id}', 'approved')">Approve</button>
+            <button class="btn btn-gold" onclick="updateStatus('${row.id}', 'auction_live')">Auction</button>
+            <button class="btn btn-outline" onclick="updateStatus('${row.id}', 'sold')">Sold</button>
+            ${tier === 3 ? `<button class="btn btn-danger" onclick="deleteListing('${row.id}')">Delete</button>` : ''}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function updateStatus(id, status) {
+      const { error } = await sb.from("listings").update({
+        status,
+        approved_by: currentUser.user_metadata?.full_name || "Manager"
+      }).eq("id", id);
+      if (error) return alert(error.message);
+      loadManagerQueue();
+    }
+
+    async function deleteListing(id) {
+      if (!confirm("Executive Delete: Permanently remove this property?")) return;
+      const { error } = await sb.from("listings").delete().eq("id", id);
+      if (error) return alert(error.message);
+      loadManagerQueue();
+    }
+
+    async function loadStaffRoster() {
+      const { data } = await sb.from("staff_roles").select("*");
+      document.getElementById("staffTable").innerHTML = (data || []).map(s => `
+        <tr>
+          <td><code>${s.discord_id}</code></td>
+          <td>${s.display_name}</td>
+          <td>${s.role.replaceAll('_', ' ').toUpperCase()}</td>
+          <td>Tier ${getTierLevel(s.role)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function saveStaffRole(e) {
+      e.preventDefault();
+      const { error } = await sb.from("staff_roles").upsert([{
+        discord_id: document.getElementById("newDiscordId").value.trim(),
+        display_name: document.getElementById("newStaffName").value.trim(),
+        role: document.getElementById("newStaffRole").value
+      }]);
+      if (error) return alert(error.message);
+      e.target.reset();
+      loadStaffRoster();
+    }
+
+    initStaffPortal();
+  </script>
+</body>
+</html>
