@@ -8,60 +8,159 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <header>
-    <div class="brand">PARADISE <span>REAL ESTATE</span></div>
-    <nav>
-      <a href="#showcase">Properties</a>
-      <a href="#interiors">Interiors & Shells</a>
-      <a href="#inquire">Book Tour</a>
-      <a href="staff.html" class="btn btn-primary">Staff Portal</a>
-    </nav>
-  </header>
+  <div class="editorial-frame">
+    <!-- Dark Luxury Hero & Floating Glass Header -->
+    <div class="hero-wrapper">
+      <header>
+        <div class="brand">Paradise <span>Real Estate</span></div>
+        <nav>
+          <a href="#about">Agency</a>
+          <a href="#showcase">Properties</a>
+          <a href="#interiors">Interiors</a>
+          <a href="#inquire">Front Desk</a>
+          <a href="staff.html" class="btn btn-blush">Staff Portal &rarr;</a>
+        </nav>
+      </header>
 
-  <main class="container">
-    <section class="hero">
-      <h1>Find Your Place in Paradise Grove RP</h1>
-      <p>Browse verified homes, multi-unit apartments, investment properties, custom MLO/shell interiors, and live city auctions across Districts 1–6.</p>
-    </section>
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Paradise Grove RP &bull; Curated Estates</span>
+          <h1 class="hero-title">Living with <em>intention</em> across Paradise.</h1>
+          <p class="hero-sub">
+            Discover bespoke residences, multi-unit apartments, commercial investments, custom shell interiors, and live city auctions across Districts 1–6.
+          </p>
+          <div class="hero-actions">
+            <a href="#showcase" class="btn btn-blush">Explore Listings &rarr;</a>
+            <a href="#inquire" class="btn btn-outline-light">Book a Private Tour</a>
+          </div>
+        </div>
 
-    <div class="tabs" id="showcase">
-      <button class="tab active" onclick="filterCategory('all', this)">All Listings</button>
-      <button class="tab" onclick="filterCategory('residential', this)">Homes</button>
-      <button class="tab" onclick="filterCategory('apartment', this)">Apartments</button>
-      <button class="tab" onclick="filterCategory('investment', this)">Investment Properties</button>
-      <button class="tab" onclick="filterCategory('auction', this)">Live Auctions</button>
+        <div class="hero-showcase-card">
+          <img src="https://placehold.co/720x440/24191e/f3cdd5?text=Paradise+Grove+Estates" alt="Featured Estate" />
+          <div class="hero-card-meta">
+            <span>Districts 01 – 06</span>
+            <span>Live MLS &amp; Auctions</span>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="filters">
-      <select id="districtFilter" onchange="renderListings()">
-        <option value="all">All Districts (1–6)</option>
-        <option value="1">District 1 – Southside ($100k–$150k)</option>
-        <option value="2">District 2 – Eastside ($175k–$250k)</option>
-        <option value="3">District 3 – Downtown ($250k–$300k)</option>
-        <option value="4">District 4 – Westside ($325k–$425k)</option>
-        <option value="5">District 5 – Hills ($300k–$350k)</option>
-        <option value="6">District 6 – Estates ($500k–$1.3M)</option>
-      </select>
+    <!-- Soft Alabaster Editorial Body -->
+    <div class="section-light">
+      <!-- Bento Split: About + Services -->
+      <section class="bento-about" id="about">
+        <div class="bento-box bento-about-left">
+          <div>
+            <span class="eyebrow" style="color: var(--ink-muted);">About the House</span>
+            <h2 class="section-heading">We curate spaces that define your story.</h2>
+            <p class="meta" style="margin-bottom: 1.25rem;">
+              From Southside starter apartments to ultra-luxury Rockford Estates mansions, our Licensed Realtors and Interior Designers handle acquisitions, custom shells, and city auctions.
+            </p>
+            <a href="#interiors" class="btn btn-dark">View Shell Catalog &rarr;</a>
+          </div>
+          <img class="bento-visual" src="https://placehold.co/500x420/f3cdd5/1b1417?text=Curated+Interiors" alt="Interior Aesthetic" />
+        </div>
+
+        <div class="bento-box">
+          <span class="eyebrow" style="color: var(--ink-muted);">What We Do</span>
+          <div class="service-list">
+            <div class="service-item">
+              <div class="service-num">01</div>
+              <div>
+                <h4>Residential &amp; Luxury Estates</h4>
+                <p>Verified properties across all six Paradise Grove RP districts.</p>
+              </div>
+            </div>
+            <div class="service-item">
+              <div class="service-num">02</div>
+              <div>
+                <h4>Apartments &amp; Multi-Unit Leasing</h4>
+                <p>Flexible weekly rentals and outright unit purchases.</p>
+              </div>
+            </div>
+            <div class="service-item">
+              <div class="service-num">03</div>
+              <div>
+                <h4>Bespoke Shell &amp; MLO Design</h4>
+                <p>Custom interior swaps and storage upgrades by our design hall.</p>
+              </div>
+            </div>
+            <div class="service-item">
+              <div class="service-num">04</div>
+              <div>
+                <h4>Live City Auctions</h4>
+                <p>Exclusive bidding windows on rare estates and commercial lots.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Curated Listings Section -->
+      <section id="showcase">
+        <div class="section-bar">
+          <div>
+            <span class="eyebrow" style="color: var(--ink-muted);">Portfolio</span>
+            <h2 class="section-heading" style="margin-bottom: 0;">Available Properties</h2>
+          </div>
+
+          <select id="districtFilter" onchange="renderListings()">
+            <option value="all">All Districts (1–6)</option>
+            <option value="1">District 1 – Southside ($100k–$150k)</option>
+            <option value="2">District 2 – Eastside ($175k–$250k)</option>
+            <option value="3">District 3 – Downtown ($250k–$300k)</option>
+            <option value="4">District 4 – Westside ($325k–$425k)</option>
+            <option value="5">District 5 – Hills ($300k–$350k)</option>
+            <option value="6">District 6 – Estates ($500k–$1.3M)</option>
+          </select>
+        </div>
+
+        <div class="tabs" style="margin-bottom: 1.5rem;">
+          <button class="tab active" onclick="filterCategory('all', this)">All Listings</button>
+          <button class="tab" onclick="filterCategory('residential', this)">Homes</button>
+          <button class="tab" onclick="filterCategory('apartment', this)">Apartments</button>
+          <button class="tab" onclick="filterCategory('investment', this)">Investments</button>
+          <button class="tab" onclick="filterCategory('auction', this)">Live Auctions</button>
+        </div>
+
+        <div class="grid" id="listingsGrid"></div>
+      </section>
+
+      <!-- Interior & Shell Lookbook -->
+      <section id="interiors" style="margin-top: 3.5rem;">
+        <div class="section-bar">
+          <div>
+            <span class="eyebrow" style="color: var(--ink-muted);">Interior Designer Hall</span>
+            <h2 class="section-heading" style="margin-bottom: 0;">Shell &amp; Interior Lookbook</h2>
+          </div>
+        </div>
+        <div class="grid" id="interiorsGrid"></div>
+      </section>
+
+      <!-- Blush CTA + Realty Front Desk Form -->
+      <section class="blush-banner" id="inquire">
+        <div>
+          <span class="eyebrow" style="color: var(--ink-muted);">Realty Front Desk</span>
+          <h2 class="section-heading">Let’s find your next address together.</h2>
+          <p class="meta">
+            Submit a viewing request or custom interior remodel inquiry directly to our on-duty realtors and interior designers in Real Estate Central.
+          </p>
+        </div>
+
+        <form class="form-box" onsubmit="submitFrontDesk(event)">
+          <select id="reqType" required>
+            <option value="tour">Schedule Property / Apartment Viewing</option>
+            <option value="remodel">Request Interior / Shell Remodel</option>
+          </select>
+          <input type="text" id="citName" placeholder="In-City Name (e.g., Maya Lin)" required />
+          <input type="text" id="citDiscord" placeholder="Discord Username (e.g., mayalin)" required />
+          <input type="text" id="citProp" placeholder="Property Address, Apartment Unit, or Shell Name" required />
+          <textarea id="citNotes" rows="3" placeholder="Preferred time in-city or custom interior notes..."></textarea>
+          <button type="submit" class="btn btn-dark" style="justify-content: center;">Send to Realty Front Desk &rarr;</button>
+        </form>
+      </section>
     </div>
-
-    <div class="grid" id="listingsGrid"></div>
-
-    <h2 id="interiors" style="margin: 2.5rem 0 1rem;">Interior & Shell Catalog</h2>
-    <div class="grid" id="interiorsGrid"></div>
-
-    <form class="form-box" id="inquire" onsubmit="submitFrontDesk(event)">
-      <h2>Realty Front Desk — Book a Tour or Interior Swap</h2>
-      <select id="reqType" required>
-        <option value="tour">Schedule Property / Apartment Viewing</option>
-        <option value="remodel">Request Interior / Shell Remodel</option>
-      </select>
-      <input type="text" id="citName" placeholder="In-City Name (e.g., Maya Lin)" required />
-      <input type="text" id="citDiscord" placeholder="Discord Username (e.g., mayalin#0001)" required />
-      <input type="text" id="citProp" placeholder="Property Address, Apartment Unit, or Shell Name" required />
-      <textarea id="citNotes" rows="3" placeholder="Preferred time in-city or custom interior notes..."></textarea>
-      <button type="submit" class="btn btn-gold">Send to Realty Front Desk</button>
-    </form>
-  </main>
+  </div>
 
   <script src="js/app.js"></script>
   <script>
@@ -77,12 +176,12 @@
       const intGrid = document.getElementById("interiorsGrid");
       intGrid.innerHTML = (interiors || []).map(i => `
         <div class="card">
-          <img src="${i.preview_url || 'https://placehold.co/600x360/1e172e/c77dff?text=Shell+Preview'}" alt="${i.shell_name}" />
+          <img src="${i.preview_url || 'https://placehold.co/600x400/24191e/f3cdd5?text=Shell+Preview'}" alt="${i.shell_name}" />
           <div class="card-body">
             <span class="badge">${i.tier_tag}</span>
             <h3>${i.shell_name}</h3>
             <div class="price">$${Number(i.base_cost).toLocaleString()}</div>
-            <div class="meta">Stash Capacity: ${i.stash_weight} lbs • ${i.notes || ''}</div>
+            <div class="meta">Stash Capacity: ${i.stash_weight} lbs &bull; ${i.notes || 'Available for remodel'}</div>
           </div>
         </div>
       `).join("") || "<p class='meta'>No interior shells published yet.</p>";
@@ -105,15 +204,15 @@
 
       document.getElementById("listingsGrid").innerHTML = filtered.map(p => `
         <div class="card">
-          <img src="${p.image_url || 'https://placehold.co/600x360/1e172e/c77dff?text=Paradise+Property'}" alt="${p.title}" />
+          <img src="${p.image_url || 'https://placehold.co/600x400/24191e/f3cdd5?text=Paradise+Estate'}" alt="${p.title}" />
           <div class="card-body">
-            <span class="badge ${p.status === 'auction_live' ? 'badge-gold' : ''}">
-              ${DISTRICTS[p.district]?.name || 'District ' + p.district} • ${p.status.replace('_', ' ').toUpperCase()}
+            <span class="badge ${p.status === 'auction_live' ? 'badge-blush' : ''}">
+              ${DISTRICTS[p.district]?.name || 'District ' + p.district} &bull; ${p.status.replace('_', ' ').toUpperCase()}
             </span>
             <h3>${p.title}</h3>
             <div class="price">$${Number(p.price).toLocaleString()}</div>
-            <div class="meta">${p.neighborhood} • Shell: ${p.shell_type} • ${p.garage_slots} Garage Slots</div>
-            ${p.unit_info ? `<div class="meta" style="color:#f4c430;">${p.unit_info}</div>` : ''}
+            <div class="meta">${p.neighborhood} &bull; ${p.shell_type} &bull; ${p.garage_slots} Garage</div>
+            ${p.unit_info ? `<div class="meta" style="color: var(--ink); font-weight: 600;">${p.unit_info}</div>` : ''}
           </div>
         </div>
       `).join("") || "<p class='meta'>No properties match your current filter.</p>";
