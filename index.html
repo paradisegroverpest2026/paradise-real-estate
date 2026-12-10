@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paradise Real Estate | Paradise Grove RP</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">PARADISE <span>REAL ESTATE</span></div>
+    <nav>
+      <a href="#showcase">Properties</a>
+      <a href="#interiors">Interiors & Shells</a>
+      <a href="#inquire">Book Tour</a>
+      <a href="staff.html" class="btn btn-primary">Staff Portal</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Find Your Place in Paradise Grove RP</h1>
+      <p>Browse verified homes, multi-unit apartments, investment properties, custom MLO/shell interiors, and live city auctions across Districts 1–6.</p>
+    </section>
+
+    <div class="tabs" id="showcase">
+      <button class="tab active" onclick="filterCategory('all', this)">All Listings</button>
+      <button class="tab" onclick="filterCategory('residential', this)">Homes</button>
+      <button class="tab" onclick="filterCategory('apartment', this)">Apartments</button>
+      <button class="tab" onclick="filterCategory('investment', this)">Investment Properties</button>
+      <button class="tab" onclick="filterCategory('auction', this)">Live Auctions</button>
+    </div>
+
+    <div class="filters">
+      <select id="districtFilter" onchange="renderListings()">
+        <option value="all">All Districts (1–6)</option>
+        <option value="1">District 1 – Southside ($100k–$150k)</option>
+        <option value="2">District 2 – Eastside ($175k–$250k)</option>
+        <option value="3">District 3 – Downtown ($250k–$300k)</option>
+        <option value="4">District 4 – Westside ($325k–$425k)</option>
+        <option value="5">District 5 – Hills ($300k–$350k)</option>
+        <option value="6">District 6 – Estates ($500k–$1.3M)</option>
+      </select>
+    </div>
+
+    <div class="grid" id="listingsGrid"></div>
+
+    <h2 id="interiors" style="margin: 2.5rem 0 1rem;">Interior & Shell Catalog</h2>
+    <div class="grid" id="interiorsGrid"></div>
+
+    <form class="form-box" id="inquire" onsubmit="submitFrontDesk(event)">
+      <h2>Realty Front Desk — Book a Tour or Interior Swap</h2>
+      <select id="reqType" required>
+        <option value="tour">Schedule Property / Apartment Viewing</option>
+        <option value="remodel">Request Interior / Shell Remodel</option>
+      </select>
+      <input type="text" id="citName" placeholder="In-City Name (e.g., Maya Lin)" required />
+      <input type="text" id="citDiscord" placeholder="Discord Username (e.g., mayalin#0001)" required />
+      <input type="text" id="citProp" placeholder="Property Address, Apartment Unit, or Shell Name" required />
+      <textarea id="citNotes" rows="3" placeholder="Preferred time in-city or custom interior notes..."></textarea>
+      <button type="submit" class="btn btn-gold">Send to Realty Front Desk</button>
+    </form>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    let allListings = [];
+    let currentCat = "all";
+
+    async function loadPublicData() {
+      const { data: listings } = await sb.from("listings").select("*").order("created_at", { ascending: false });
+      allListings = listings || [];
+      renderListings();
+
+      const { data: interiors } = await sb.from("interiors").select("*");
+      const intGrid = document.getElementById("interiorsGrid");
+      intGrid.innerHTML = (interiors || []).map(i => `
+        <div class="card">
+          <img src="${i.preview_url || 'https://placehold.co/600x360/1e172e/c77dff?text=Shell+Preview'}" alt="${i.shell_name}" />
+          <div class="card-body">
+            <span class="badge">${i.tier_tag}</span>
+            <h3>${i.shell_name}</h3>
+            <div class="price">$${Number(i.base_cost).toLocaleString()}</div>
+            <div class="meta">Stash Capacity: ${i.stash_weight} lbs • ${i.notes || ''}</div>
+          </div>
+        </div>
+      `).join("") || "<p class='meta'>No interior shells published yet.</p>";
+    }
+
+    function filterCategory(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderListings();
+    }
+
+    function renderListings() {
+      const dist = document.getElementById("districtFilter").value;
+      const filtered = allListings.filter(item => {
+        const matchCat = currentCat === "all" || item.listing_category === currentCat;
+        const matchDist = dist === "all" || String(item.district) === dist;
+        return matchCat && matchDist;
+      });
+
+      document.getElementById("listingsGrid").innerHTML = filtered.map(p => `
+        <div class="card">
+          <img src="${p.image_url || 'https://placehold.co/600x360/1e172e/c77dff?text=Paradise+Property'}" alt="${p.title}" />
+          <div class="card-body">
+            <span class="badge ${p.status === 'auction_live' ? 'badge-gold' : ''}">
+              ${DISTRICTS[p.district]?.name || 'District ' + p.district} • ${p.status.replace('_', ' ').toUpperCase()}
+            </span>
+            <h3>${p.title}</h3>
+            <div class="price">$${Number(p.price).toLocaleString()}</div>
+            <div class="meta">${p.neighborhood} • Shell: ${p.shell_type} • ${p.garage_slots} Garage Slots</div>
+            ${p.unit_info ? `<div class="meta" style="color:#f4c430;">${p.unit_info}</div>` : ''}
+          </div>
+        </div>
+      `).join("") || "<p class='meta'>No properties match your current filter.</p>";
+    }
+
+    async function submitFrontDesk(e) {
+      e.preventDefault();
+      const { error } = await sb.from("front_desk_requests").insert([{
+        request_type: document.getElementById("reqType").value,
+        citizen_or_staff_name: document.getElementById("citName").value,
+        discord_tag: document.getElementById("citDiscord").value,
+        property_or_dates: document.getElementById("citProp").value,
+        notes: document.getElementById("citNotes").value
+      }]);
+      if (error) return alert("Error: " + error.message);
+      alert("Request sent to Paradise Real Estate Front Desk!");
+      e.target.reset();
+    }
+
+    loadPublicData();
+  </script>
+</body>
+</html>
